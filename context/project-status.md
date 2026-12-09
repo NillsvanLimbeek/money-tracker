@@ -2,7 +2,7 @@
 
 > What's done and what's next. For goals, stack, architecture and data model see `project-overview.md`.
 
-_Last updated: 17-11-2026_
+_Last updated: 18-11-2026_
 
 | Phase | State |
 |---|---|
@@ -10,7 +10,9 @@ _Last updated: 17-11-2026_
 | 2. Auth & backend | Done — better-auth, Hono, Drizzle, D1; sign-in/sign-up pages working |
 | 3. CSV import pipeline | Done — schema, migrations, auth, transactions routes, ING CSV parser, import flow (file → review → summary), category rules (backend, rules screen, add / edit / delete, create-rule prompt, rule-based categorisation on the review screen, suggested rules), transactions page search and category filter, Paraglide translations (English and Dutch), and Settings language, number format and date format options |
 | 4. Dashboard views + charts | In progress — Insights page has the month picker, the net / income / expenses overview with deltas vs the previous month, and the spending by category chart |
-| 5–7 | Not started |
+| 5. Categorisation management UI | Not started (rules screen already covers most of it) |
+| 6. AI analysis export | Not started |
+| 7. Deploy to Cloudflare | Done early — CI deploys the Worker (API + frontend) on every push to `main` |
 
 ---
 
@@ -134,11 +136,28 @@ Page code moved out of `components/` and `lib/` into `frontend/src/features/<nam
 
 ---
 
+## Accessibility
+
+- Every story runs through axe (WCAG 2.x A/AA) via `addon-vitest` (`pnpm test:a11y`, real browser), the Storybook a11y panel is on, and `eslint-plugin-vuejs-accessibility` is in the frontend lint config. Setup is in `docs/accessibility.md`
+- Structural violations and colour contrast (muted, status and dimmed text) have been fixed
+
+---
+
+## Deployment (phase 7, done early)
+
+- One Cloudflare Worker, named `money-tracker`, serves the API (`/api/*`) and the built frontend as static assets, so the app and API share an origin (first-party auth cookie for iOS Safari, no CORS)
+- `.github/workflows/ci.yml`: on pull requests and pushes to `main`, a `checks` job (lint, type-check, frontend and backend unit tests) and an `a11y` job (Storybook axe tests) run. On `main`, when both pass, `deploy` builds the frontend, writes `backend/wrangler.toml` from the example, applies D1 migrations to the remote database and runs `wrangler deploy`
+- CI type-check first compiles the Paraglide messages and generates the plugin type files; generated Drizzle migrations are ignored by backend lint
+- Required GitHub secrets / variable, and the one-off `BETTER_AUTH_SECRET` on the Worker: see the README Deployment section
+- `README.md` is rewritten with setup, scripts and deployment. Code review and simplification reports from 17-11 are in `docs/`
+
+---
+
 ## Known gaps
 
 - The `nl` translations are unreviewed
 - Changing the language reloads the page, because messages are read once at startup
-- `README.md` is still the Vite template and `frontend/e2e/vue.spec.ts` is the default scaffold
+- `frontend/e2e/vue.spec.ts` is still the default scaffold
 
 ---
 
@@ -159,4 +178,4 @@ Page code moved out of `components/` and `lib/` into `frontend/src/features/<nam
 | 4 | Dashboard views + charts | ~5h |
 | 5 | Categorisation management UI | ~2h |
 | 6 | AI analysis export (copy button) | ~1h |
-| 7 | Deploy backend to Cloudflare Workers + frontend to Pages | ~2h |
+| 7 | Deploy backend to Cloudflare Workers + frontend to Pages | Done (single Worker) |
