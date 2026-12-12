@@ -49,7 +49,7 @@ _Last updated: 18-11-2026_
 
 ---
 
-- Category rules backend (steps 1 and 2 of `docs/category-rules.md`):
+- Category rules backend (steps 1 and 2 of the category rules design):
   - `packages/shared` is now the `@money-tracker/shared` workspace package (TS source exported directly, own vitest + eslint). It holds the matcher: `ruleMatches`, `findWinningRule` (equals > starts/ends > contains, then longer pattern, then older rule) and `matchCategory`; the backend depends on it
   - Migration `20261029143319_sour_miss_america`: `category_rules` recreated with `pattern` / `operator` / `createdAt` (the old `keyword` / `priority` table was never written to), and `transactions.category_source` added
   - Import applies the user's rules (`categorySource` `rule`, otherwise the `income` / `other` placeholder as `default`); `PATCH /api/transactions/:id` sets `manual`. `IMPORT_CHUNK_SIZE` dropped to 8 because a row now binds 12 parameters
@@ -163,7 +163,7 @@ Page code moved out of `components/` and `lib/` into `frontend/src/features/<nam
 
 ## Phase 3 plan (completed)
 
-1. Finish rule-based categorisation (import already applies the user's rules; the placeholder `income` / `other` is only the fallback). Design is in `docs/category-rules.md`; steps:
+1. Finish rule-based categorisation (import already applies the user's rules; the placeholder `income` / `other` is only the fallback). Terms in `GLOSSARY.md`, decisions in `docs/adr/`; steps:
    0. Done — the category filter on `pages/index.vue` is driven by the URL (`?category=food,other`, unknown keys ignored, changes use `router.replace`); the summary's "Uncategorised" row links to `/?category=other`
    1. Rules UI: done — the list screen, the add and edit forms (with apply on save), the actions / delete drawers and the "Edit existing rule" link on the duplicate error are built
    2. Done — the review screen previews each row's category: `pages/import.vue` loads the rules (`useCategoryRules`) and passes them to `ImportReview`, which calls `importRowToTransaction(row, rules)`; that runs the shared `matchCategory` (list order stands in for `createdAt` in the tie-break) and falls back to `income` / `other`
