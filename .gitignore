@@ -65,3 +65,6 @@ frontend/project.inlang/.meta.json
 
 *storybook.log
 storybook-static
+
+# Personal learning workspace (/teach)
+learn/
